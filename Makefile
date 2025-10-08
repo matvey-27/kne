@@ -1,8 +1,7 @@
 CXX = clang++
 CXXFLAGS = -std=c++23 -O2 -g
 
-# Пути
-SRC = main.cpp
+SRC = main.cpp kne_window.cpp first_app.cpp 
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/app
 
