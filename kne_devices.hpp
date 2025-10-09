@@ -4,6 +4,7 @@
 
 #include <string>
 #include <vector>
+#include <optional>
 
 namespace kne {
 
@@ -15,11 +16,19 @@ namespace kne {
         bool enableValidationLayers = false;
 
         // VkApplicationInfo
-        std::string applicationName = "AppName";
+        std::string applicationName = "kumori node app";
 
         // VkInstanceInfo
         std::vector<const char*> extensions;
 
+    };
+
+    struct QueueFamilyIndices {
+        std::optional<uint32_t> graphicsFamily;
+
+        bool isComplete() {
+            return graphicsFamily.has_value();
+        }
     };
 
     class KneDevices{
@@ -31,14 +40,21 @@ namespace kne {
     private:
         KneDevicesConfig config;
         VkInstance instance;
+        VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
 
         void createInstance();
+
+        void getPhysicalDevice();
+        int isDeviceSuitableCounts(VkPhysicalDevice device);
+
+        QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
 
         VkDebugUtilsMessengerEXT debugMessenger;    
         const std::vector<const char*> validationLayers = {
             "VK_LAYER_KHRONOS_validation"
         };
         bool checkValidationLayerSupport();
+        void populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo);    
         static VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
             VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
             VkDebugUtilsMessageTypeFlagsEXT messageType,

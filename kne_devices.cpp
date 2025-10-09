@@ -1,9 +1,11 @@
 #include "kne_devices.hpp"
 
+#include <cstdint>
 #include <iostream>
 #include <vector>
 #include <stdexcept>
 #include <cstring>
+#include <vulkan/vulkan_core.h>
 
 namespace kne{
 
@@ -23,9 +25,18 @@ namespace kne{
         }
     }
 
+    void KneDevices::populateDebugMessengerCreateInfo(VkDebugUtilsMessengerCreateInfoEXT& createInfo) {
+        createInfo = {};
+        createInfo.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT;
+        createInfo.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT;
+        createInfo.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT | VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT;
+        createInfo.pfnUserCallback = debugCallback;
+    }
+
     KneDevices::KneDevices(KneDevicesConfig config) : config(config) {
         createInstance();
         setupDebugMessenger();
+        getPhysicalDevice();
     }
 
     KneDevices::~KneDevices(){
@@ -51,6 +62,9 @@ namespace kne{
         appInfo.pEngineName = "Kumori node engine";
         appInfo.engineVersion = VK_MAKE_VERSION(1, 0, 0);
         appInfo.apiVersion = VK_API_VERSION_1_0;
+    
+        
+        VkDebugUtilsMessengerCreateInfoEXT debugCreateInfo{};
 
         VkInstanceCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_INSTANCE_CREATE_INFO;
@@ -61,8 +75,8 @@ namespace kne{
             createInfo.enabledLayerCount = static_cast<uint32_t>(validationLayers.size());
             createInfo.ppEnabledLayerNames = validationLayers.data();
 
-            // populateDebugMessengerCreateInfo(debugCreateInfo);
-            // createInfo.pNext = (VkDebugUtilsMessengerCreateInfoEXT*) &debugCreateInfo;
+            populateDebugMessengerCreateInfo(debugCreateInfo);
+            createInfo.pNext = (VkDebugUtilsMessengerCreateInfoEXT*) &debugCreateInfo;
         } else {
             createInfo.enabledLayerCount = 0;
             createInfo.pNext = nullptr;
@@ -73,7 +87,81 @@ namespace kne{
         }
     }
 
-     bool KneDevices::checkValidationLayerSupport() {
+    void KneDevices::getPhysicalDevice(){
+        uint32_t deviceCount = 0;
+
+        vkEnumeratePhysicalDevices(instance, &deviceCount, nullptr);
+
+        if (deviceCount == 0) {
+            throw std::runtime_error("failed to find GPUs with Vulkan support!");
+        }
+
+        std::vector<VkPhysicalDevice> devices(deviceCount);
+        vkEnumeratePhysicalDevices(instance, &deviceCount, devices.data());
+    
+        int maxCount = 0;
+        for (const auto& device : devices) {
+            if (isDeviceSuitableCounts(device) > maxCount) {
+                physicalDevice = device;
+            }
+        }
+
+        if (physicalDevice == VK_NULL_HANDLE) {
+            throw std::runtime_error("failed to find a suitable GPU!");
+        }
+    }
+
+    int KneDevices::isDeviceSuitableCounts(VkPhysicalDevice device) {
+        VkPhysicalDeviceProperties deviceProperties;
+        VkPhysicalDeviceFeatures deviceFeatures;
+        vkGetPhysicalDeviceProperties(device, &deviceProperties);
+        vkGetPhysicalDeviceFeatures(device, &deviceFeatures);
+
+        QueueFamilyIndices indices = findQueueFamilies(device);
+
+#ifdef DEBUG 
+    std::cerr 
+            << "\n"
+            << "+--------------------------------------------------------+" << "\n"
+            << "deviceName -> " << deviceProperties.deviceName << "\n"
+            << "isDeviceSuitable -> " << (deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU && deviceFeatures.geometryShader ? "true " : "false ") << (indices.graphicsFamily.has_value() ? "true" : "false") << "\n"
+            << "vulkunApiVersion -> " << deviceProperties.apiVersion << "\n"
+            << "driverVersion -> " << deviceProperties.driverVersion << "\n"
+            << "deviceType -> " << deviceProperties.deviceType << "\n"
+            << "+--------------------------------------------------------+" << "\n";
+#endif
+
+        return deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU &&
+           deviceFeatures.geometryShader * 2 + indices.graphicsFamily.has_value() * 2;
+
+    }
+
+    QueueFamilyIndices KneDevices::findQueueFamilies(VkPhysicalDevice device) {
+        QueueFamilyIndices indices;
+        
+        uint32_t queueFamilyCount = 0;
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, nullptr);
+
+        std::vector<VkQueueFamilyProperties> queueFamilies(queueFamilyCount);
+        vkGetPhysicalDeviceQueueFamilyProperties(device, &queueFamilyCount, queueFamilies.data());
+
+        int i = 0;
+        for (const auto& queueFamily : queueFamilies) {
+            if (queueFamily.queueFlags & VK_QUEUE_GRAPHICS_BIT) {
+                indices.graphicsFamily = i;
+            }
+
+            if (indices.isComplete()) {
+                break;
+            }
+
+            i++;
+        }
+
+        return indices;
+    }
+
+    bool KneDevices::checkValidationLayerSupport() {
         uint32_t layerCount;
         vkEnumerateInstanceLayerProperties(&layerCount, nullptr);
 
