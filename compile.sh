@@ -1,3 +1,5 @@
+mkdir -p build/shaders
+
 glslc shaders/frag.frag -o shaders/frag.spv
 echo "frag.spv +++"
 glslc shaders/vert.vert -o shaders/vert.spv
