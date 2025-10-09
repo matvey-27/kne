@@ -1,5 +1,8 @@
 #pragma once
 
+#include "kne_window.hpp"
+
+
 #include <vulkan/vulkan.h>
 
 #include <string>
@@ -18,13 +21,13 @@ namespace kne {
         // VkApplicationInfo
         std::string applicationName = "kumori node app";
 
-        // VkInstanceInfo
-        std::vector<const char*> extensions;
+        KneWindow *kneWindow;
 
     };
 
     struct QueueFamilyIndices {
         std::optional<uint32_t> graphicsFamily;
+        std::optional<uint32_t> presentFamily;
 
         bool isComplete() {
             return graphicsFamily.has_value();
@@ -39,13 +42,24 @@ namespace kne {
 
     private:
         KneDevicesConfig config;
+        
         VkInstance instance;
         VkPhysicalDevice physicalDevice = VK_NULL_HANDLE;
+        VkDevice device;
+
+        VkQueue graphicsQueue;
+        VkQueue presentQueue;
+
+        VkSurfaceKHR surface;
 
         void createInstance();
 
-        void getPhysicalDevice();
+        void pickPhysicalDevice();
         int isDeviceSuitableCounts(VkPhysicalDevice device);
+        
+        void createLogicalDevice();
+
+        void createSurface();
 
         QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
 

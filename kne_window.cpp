@@ -22,7 +22,14 @@ namespace kne {
 
     KneWindow::KneWindow(int w, int h, std::string name) : width(w), height(h), windowsName(name) {
         initWindow();
+
+        uint32_t extensionCount = 0;
+        const char** extensions;
         extensions = glfwGetRequiredInstanceExtensions(&extensionCount);
+
+        std::vector<const char*> extensions_out(extensions, extensions + extensionCount);
+        this->extensions = extensions_out;
+        
     }
 
     KneWindow::~KneWindow(){
@@ -34,18 +41,11 @@ namespace kne {
         return glfwWindowShouldClose(window);
     }
 
-    void KneWindow::createWindowSurface(VkInstance instance, VkSurfaceKHR *surface) {
-        if (glfwCreateWindowSurface(instance, window, nullptr, surface) != VK_SUCCESS) {
+    void KneWindow::createWindowSurface(VkInstance instance, VkSurfaceKHR &surface) {
+        if (glfwCreateWindowSurface(instance, window, nullptr, &surface) != VK_SUCCESS) {
             throw std::runtime_error("failed to create window surface!");
         }
     }
-
-    std::vector<const char*>KneWindow::getExtensions(){
-        std::vector<const char*> extensions_out(extensions, extensions + extensionCount);
-
-        return extensions_out;
-    }
-
 
     void KneWindow::initWindow(){
         if(glfwInit() == GLFW_FALSE){
