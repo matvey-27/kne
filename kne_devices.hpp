@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include <optional>
+#include <vulkan/vulkan_core.h>
 
 namespace kne {
 
@@ -43,7 +44,9 @@ namespace kne {
     public:
         KneDevices(KneDevicesConfig config);
         ~KneDevices();
-        VkDevice& getLinkToDevice();
+        
+        inline VkDevice& getLinkToDevice() { return device; }
+        inline VkFormat& getLinkToSwapChainImageFormat() { return swapChainImageFormat; }
 
         std::vector<std::string> getPhysicalDeviceName();
 

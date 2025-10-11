@@ -24,6 +24,7 @@ int main(){
 
     KnePipelineConfig knePipelineConfig{
         kneDevices.getLinkToDevice(),
+        kneDevices.getLinkToSwapChainImageFormat(),
         "shaders/vert.spv",
         "shaders/frag.spv",
     };

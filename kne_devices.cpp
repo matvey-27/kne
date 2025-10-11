@@ -188,10 +188,6 @@ namespace kne{
         return requiredExtensions.empty();
     }
 
-VkDevice& KneDevices::getLinkToDevice(){
-    return device;   
-}
-
     QueueFamilyIndices KneDevices::findQueueFamilies(VkPhysicalDevice device) {
         QueueFamilyIndices indices;
         
