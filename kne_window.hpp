@@ -17,6 +17,7 @@ namespace kne {
         bool getClose();
         std::vector<const char*> extensions;
         void createWindowSurface(VkInstance instance, VkSurfaceKHR &surface);
+        VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities);
 
     private:
         void initWindow();

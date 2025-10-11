@@ -12,19 +12,28 @@ int main(){
     static constexpr int HEIGHT = 600;
     
     KneWindow kneWindow {WIDTH, HEIGHT, "first_app"};
-    KnePipeline knePipeline {"shaders/vert.spv", "shaders/frag.spv"};
+     
+    // pipeLineConfig.vertFilepath = "shaders/vert.spv";
+    // pipeLineConfig.fragFilepath = "shaders/frag.spv";
 
-    KneDevicesConfig config;
-    config.kneWindow = &kneWindow;
-    config.applicationName = "main app";
-    config.enableValidationLayers = 1;
+    KneDevicesConfig kneDevicesConfig;
+    kneDevicesConfig.kneWindow = &kneWindow;
+    kneDevicesConfig.applicationName = "main app";
+    kneDevicesConfig.enableValidationLayers = 1;
+    KneDevices kneDevices {kneDevicesConfig};
 
+    KnePipelineConfig knePipelineConfig{
+        kneDevices.getLinkToDevice(),
+        "shaders/vert.spv",
+        "shaders/frag.spv",
+    };
+    KnePipeline knePipeline{knePipelineConfig};
 
-    KneDevices kneDevices {config};
-
-    for (auto a : config.kneWindow->extensions)
+    for (auto a : kneDevicesConfig.kneWindow->extensions)
         std::cout << a << "\n";
+    
+
     while(!kneWindow.getClose()){
-            // main цикл :)
+        std::cout << "app started";
     } 
 }
