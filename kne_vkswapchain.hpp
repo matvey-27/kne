@@ -26,7 +26,8 @@ namespace kne {
             KneVkSwapChain(KneVkSwapChainConfig kneVkSwapChainConfig);
             KneVkSwapChain(KneVkCore *kneVkCore, KneWindow *kneWindow);
             ~KneVkSwapChain();
-    
+            
+            inline VkSwapchainKHR& getLinkSwapChain() { return swapChain; };
             inline VkFormat& getLinkSwapChainImageFormat() { return swapChainImageFormat; };
             inline VkExtent2D& getLinkSwapChainExtent() { return swapChainExtent; }
             inline std::vector<VkFramebuffer>& getLinkSwapChainFramebuffers() { return swapChainFramebuffers; };       
@@ -50,11 +51,12 @@ namespace kne {
             VkExtent2D swapChainExtent;
             std::vector<VkImageView> swapChainImageViews;
             std::vector<VkFramebuffer> swapChainFramebuffers;
-        
+            
             void createSwapChain();
             SwapChainSupportDetails querySwapChainSupport(VkPhysicalDevice device);
             VkSurfaceFormatKHR chooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats);
             VkPresentModeKHR chooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes);
+            void createImageViews();
 
     };
 }

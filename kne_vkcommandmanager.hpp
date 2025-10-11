@@ -1,6 +1,6 @@
 #pragma once
 
-#include "kne_pipeline.hpp"
+#include "kne_vkpipeline.hpp"
 #include "kne_vkcore.hpp"
 #include "kne_vkswapchain.hpp"
 
@@ -12,15 +12,18 @@ namespace kne{
     struct KneCommandManagerConfig {
         KneVkCore *kneVkCore;
         KneVkSwapChain *kneVkSwapChain;
-        KnePipeline *kneVkPipeline;
+        KneVkPipeline *kneVkPipeline;
     };
     
     class KneCommandManager{
         public:
             KneCommandManager(KneCommandManagerConfig config);
             ~KneCommandManager();
+            inline VkCommandBuffer& getLinkCommandBuffer() { return commandBuffer; };
 
-        // private:       
+            void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
+
+        private:       
             KneVkCore &kneVkCore;
             VkDevice &device;
             VkPhysicalDevice &physicalDevice;
@@ -29,13 +32,11 @@ namespace kne{
             VkRenderPass &renderPass;
             VkPipeline &graphicsPipeline;
 
-            
             VkCommandPool commandPool;
             VkCommandBuffer commandBuffer;
 
             void createCommandPool();
             void createCommandBuffer();
-            void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
     };
     
 }

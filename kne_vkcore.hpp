@@ -44,6 +44,8 @@ namespace kne{
             inline VkSurfaceKHR& getLinkSurface() { return surface; };
             inline VkPhysicalDevice& getLinkPhysicalDevice() { return physicalDevice; }
             inline VkDevice& getLinkDevice() { return device; }
+            inline VkQueue& getLinkGraphicsQueue() { return graphicsQueue; };
+            inline VkQueue& getLinkPresentQueue() { return presentQueue; };
             
             QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
         private:

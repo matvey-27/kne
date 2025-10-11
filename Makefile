@@ -3,8 +3,8 @@ CXXFLAGS = -std=c++23 -O2
 DEBUGFLAGS = -g -DDEBUG -DENABLE_VALIDATION_LAYERS
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread -lX11 -lXxf86vm -lXrandr -lXi
 
-SRC = kne_window.cpp kne_vkcore.cpp kne_vkswapchain.cpp kne_pipeline.cpp main.cpp
-HEADERS = kne_window.hpp kne_vkcore.hpp kne_vkswapchain.cpp kne_pipeline.hpp
+SRC = kne_window.cpp kne_vkcore.cpp kne_vkswapchain.cpp kne_vkpipeline.cpp kne_vkcommandmanager.cpp kne_vksyncmanager.cpp main.cpp
+HEADERS = kne_window.hpp kne_vkcore.hpp kne_vkswapchain.cpp kne_vkpipeline.hpp
 BUILD_DIR = build
 TARGET = $(BUILD_DIR)/app
 

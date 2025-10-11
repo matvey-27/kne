@@ -1,4 +1,4 @@
-#include "kne_pipeline.hpp"
+#include "kne_vkpipeline.hpp"
 
 #include <vulkan/vulkan.h>
 
@@ -8,7 +8,7 @@
 
 namespace kne {
   
-    KnePipeline::KnePipeline(KnePipelineConfig config) : config(config), device(config.kneVkCore->getLinkDevice()), swapChainImageFormat(config.kneSwapChain->getLinkSwapChainImageFormat()) {
+    KneVkPipeline::KneVkPipeline(KneVkPipelineConfig config) : config(config), device(config.kneVkCore->getLinkDevice()), swapChainImageFormat(config.kneSwapChain->getLinkSwapChainImageFormat()) {
         if(config.kneVkCore == nullptr){
             throw std::runtime_error("KneVkCore error -> kneVkCore not init");
         }
@@ -20,13 +20,13 @@ namespace kne {
         createGraphicsPipeline(device);
     }
     
-    KnePipeline::~KnePipeline(){
+    KneVkPipeline::~KneVkPipeline(){
         vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
         vkDestroyPipeline(device, graphicsPipeline, nullptr);
         vkDestroyRenderPass(device, renderPass, nullptr);
     }
 
-    std::vector<char> KnePipeline::readFile(const std::string& filepath){
+    std::vector<char> KneVkPipeline::readFile(const std::string& filepath){
         std::ifstream file(filepath, std::ios::ate | std::ios::binary);
 
         if (!file.is_open()){
@@ -44,7 +44,7 @@ namespace kne {
         return buffer;
     }
 
-    VkShaderModule KnePipeline::createShaderModule(const std::vector<char>& code, VkDevice &device) {
+    VkShaderModule KneVkPipeline::createShaderModule(const std::vector<char>& code, VkDevice &device) {
         VkShaderModuleCreateInfo createInfo{};
         createInfo.sType = VK_STRUCTURE_TYPE_SHADER_MODULE_CREATE_INFO;
         createInfo.codeSize = code.size();
@@ -58,7 +58,7 @@ namespace kne {
         return shaderModule;
     }
 
-    void KnePipeline::createGraphicsPipeline(VkDevice &device){
+    void KneVkPipeline::createGraphicsPipeline(VkDevice &device){
         auto vertShaderCode = readFile(config.vertFilepath);
         auto fragShaderCode = readFile(config.fragFilepath);
 
@@ -166,7 +166,7 @@ namespace kne {
         vkDestroyShaderModule(device, vertShaderModule, nullptr);
     }
 
-    void KnePipeline::createRenderPass(VkDevice &device, VkFormat &swapChainImageFormat) {
+    void KneVkPipeline::createRenderPass(VkDevice &device, VkFormat &swapChainImageFormat) {
         VkAttachmentDescription colorAttachment{};
         colorAttachment.format = swapChainImageFormat;
         colorAttachment.samples = VK_SAMPLE_COUNT_1_BIT;
@@ -186,12 +186,22 @@ namespace kne {
         subpass.colorAttachmentCount = 1;
         subpass.pColorAttachments = &colorAttachmentRef;
 
+        VkSubpassDependency dependency{};
+        dependency.srcSubpass = VK_SUBPASS_EXTERNAL;
+        dependency.dstSubpass = 0;
+        dependency.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        dependency.srcAccessMask = 0;
+        dependency.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
+        dependency.dstAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT;
+
         VkRenderPassCreateInfo renderPassInfo{};
         renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO;
         renderPassInfo.attachmentCount = 1;
         renderPassInfo.pAttachments = &colorAttachment;
         renderPassInfo.subpassCount = 1;
         renderPassInfo.pSubpasses = &subpass;
+        renderPassInfo.dependencyCount = 1;
+        renderPassInfo.pDependencies = &dependency;
 
         if (vkCreateRenderPass(device, &renderPassInfo, nullptr, &renderPass) != VK_SUCCESS) {
             throw std::runtime_error("failed to create render pass!");

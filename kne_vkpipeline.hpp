@@ -10,23 +10,23 @@
 #include <vulkan/vulkan_core.h>
 
 namespace kne{
-    struct KnePipelineConfig{
+    struct KneVkPipelineConfig{
         KneVkSwapChain *kneSwapChain;
         KneVkCore *kneVkCore;
         std::string vertFilepath;
         std::string fragFilepath;
     };
 
-    class KnePipeline{
+    class KneVkPipeline{
         public:
-            KnePipeline(KnePipelineConfig config);
-            ~KnePipeline();
+            KneVkPipeline(KneVkPipelineConfig config);
+            ~KneVkPipeline();
 
             inline VkRenderPass& getLinkRenderPass() { return renderPass; }
             inline VkPipeline& getLinkGraphicsPipeline() { return graphicsPipeline; }
 
         private:
-            KnePipelineConfig config;
+            KneVkPipelineConfig config;
             VkDevice &device;
             VkFormat &swapChainImageFormat;
 
