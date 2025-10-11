@@ -1,5 +1,8 @@
 #pragma once
 
+#include "kne_vkcore.hpp"
+#include "kne_vkswapchain.hpp"
+
 #include <vulkan/vulkan.h>
 
 #include <string>
@@ -8,25 +11,29 @@
 
 namespace kne{
     struct KnePipelineConfig{
-        VkDevice &device;
-        VkFormat &swapChainImageFormat;
+        KneVkSwapChain *kneSwapChain;
+        KneVkCore *kneVkCore;
         std::string vertFilepath;
         std::string fragFilepath;
     };
 
     class KnePipeline{
-    public:
-        KnePipeline(KnePipelineConfig config);
-        ~KnePipeline();
+        public:
+            KnePipeline(KnePipelineConfig config);
+            ~KnePipeline();
 
-    private:
-        KnePipelineConfig config;
-        VkPipelineLayout pipelineLayout;
-        VkRenderPass renderPass;
+        private:
+            KnePipelineConfig config;
+            VkDevice &device;
+            VkFormat &swapChainImageFormat;
 
-        static std::vector<char> readFile(const std::string& filepath);
-        VkShaderModule createShaderModule(const std::vector<char>& code, VkDevice &device);
-        void createGraphicsPipeline(VkDevice &device);
-        void createRenderPass(VkDevice &device, VkFormat &swapChainImageFormat);
+            VkPipelineLayout pipelineLayout;
+            VkRenderPass renderPass;
+            VkPipeline graphicsPipeline;
+
+            static std::vector<char> readFile(const std::string& filepath);
+            VkShaderModule createShaderModule(const std::vector<char>& code, VkDevice &device);
+            void createGraphicsPipeline(VkDevice &device);
+            void createRenderPass(VkDevice &device, VkFormat &swapChainImageFormat);
     };
 }

@@ -6,20 +6,24 @@
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
-#ifdef DEBUG
-#include<iostream>
-#endif
-
 namespace kne {
+  
+    KnePipeline::KnePipeline(KnePipelineConfig config) : config(config), device(config.kneVkCore->getLinkDevice()), swapChainImageFormat(config.kneSwapChain->getLinkSwapChainImageFormat()) {
+        if(config.kneVkCore == nullptr){
+            throw std::runtime_error("KneVkCore error -> kneVkCore not init");
+        }
+        if(config.kneSwapChain == nullptr){
+            throw std::runtime_error("KneSwapChain error -> kneSwapChain not init");
+        }
 
-    KnePipeline::KnePipeline(KnePipelineConfig config) : config(config){
-        createGraphicsPipeline(config.device);
-        createRenderPass(config.device, config.swapChainImageFormat);
+        createRenderPass(device, swapChainImageFormat);
+        createGraphicsPipeline(device);
     }
     
     KnePipeline::~KnePipeline(){
-        vkDestroyPipelineLayout(config.device, pipelineLayout, nullptr);
-        vkDestroyRenderPass(config.device, renderPass, nullptr);
+        vkDestroyPipelineLayout(device, pipelineLayout, nullptr);
+        vkDestroyPipeline(device, graphicsPipeline, nullptr);
+        vkDestroyRenderPass(device, renderPass, nullptr);
     }
 
     std::vector<char> KnePipeline::readFile(const std::string& filepath){
@@ -136,6 +140,26 @@ namespace kne {
 
         if (vkCreatePipelineLayout(device, &pipelineLayoutInfo, nullptr, &pipelineLayout) != VK_SUCCESS) {
             throw std::runtime_error("failed to create pipeline layout!");
+        }
+
+        VkGraphicsPipelineCreateInfo pipelineInfo{};
+        pipelineInfo.sType = VK_STRUCTURE_TYPE_GRAPHICS_PIPELINE_CREATE_INFO;
+        pipelineInfo.stageCount = 2;
+        pipelineInfo.pStages = shaderStages;
+        pipelineInfo.pVertexInputState = &vertexInputInfo;
+        pipelineInfo.pInputAssemblyState = &inputAssembly;
+        pipelineInfo.pViewportState = &viewportState;
+        pipelineInfo.pRasterizationState = &rasterizer;
+        pipelineInfo.pMultisampleState = &multisampling;
+        pipelineInfo.pDepthStencilState = nullptr; // Optional
+        pipelineInfo.pColorBlendState = &colorBlending;
+        pipelineInfo.pDynamicState = &dynamicState;
+        pipelineInfo.layout = pipelineLayout;
+        pipelineInfo.renderPass = renderPass;
+        pipelineInfo.subpass = 0;
+
+        if (vkCreateGraphicsPipelines(device, VK_NULL_HANDLE, 1, &pipelineInfo, nullptr, &graphicsPipeline) != VK_SUCCESS) {
+            throw std::runtime_error("failed to create graphics pipeline!");
         }
 
         vkDestroyShaderModule(device, fragShaderModule, nullptr);

@@ -1,8 +1,7 @@
-#include "kne_devices.hpp"
 #include "kne_window.hpp"
+#include "kne_vkcore.hpp"
+#include "kne_vkswapchain.hpp"
 #include "kne_pipeline.hpp"
-
-#include <iostream>
 
 using namespace kne;
 
@@ -12,27 +11,29 @@ int main(){
     static constexpr int HEIGHT = 600;
     
     KneWindow kneWindow {WIDTH, HEIGHT, "first_app"};
-     
-    // pipeLineConfig.vertFilepath = "shaders/vert.spv";
-    // pipeLineConfig.fragFilepath = "shaders/frag.spv";
 
-    KneDevicesConfig kneDevicesConfig;
-    kneDevicesConfig.kneWindow = &kneWindow;
-    kneDevicesConfig.applicationName = "main app";
-    kneDevicesConfig.enableValidationLayers = 1;
-    KneDevices kneDevices {kneDevicesConfig};
+     
+    KneVkCoreConfig kneVkCoreConfig {
+        true,
+        "first app",
+        &kneWindow
+    };
+    KneVkCore kneVkCore {kneVkCoreConfig};
+
+    KneVkSwapChainConfig kneVkSwapChainConfig{
+        &kneWindow,
+        &kneVkCore
+    };
+    KneVkSwapChain kneVkSwapChain {kneVkSwapChainConfig};
 
     KnePipelineConfig knePipelineConfig{
-        kneDevices.getLinkToDevice(),
-        kneDevices.getLinkToSwapChainImageFormat(),
+        &kneVkSwapChain,
+        &kneVkCore,
         "shaders/vert.spv",
         "shaders/frag.spv",
     };
     KnePipeline knePipeline{knePipelineConfig};
 
-    for (auto a : kneDevicesConfig.kneWindow->extensions)
-        std::cout << a << "\n";
-    
 
     while(!kneWindow.getClose()){
         
