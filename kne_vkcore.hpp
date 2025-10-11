@@ -41,9 +41,9 @@ namespace kne{
              KneVkCore(KneVkCoreConfig config);
             ~KneVkCore();
             
-            VkSurfaceKHR& getLinkSurface() { return surface; };
-            VkPhysicalDevice& getLinkPhysicalDevice() { return physicalDevice; }
-            VkDevice& getLinkDevice() { return device; }
+            inline VkSurfaceKHR& getLinkSurface() { return surface; };
+            inline VkPhysicalDevice& getLinkPhysicalDevice() { return physicalDevice; }
+            inline VkDevice& getLinkDevice() { return device; }
             
             QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
         private:

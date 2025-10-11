@@ -224,7 +224,7 @@ namespace kne{
         return requiredExtensions.empty();
     }
 
-void KneVkCore::createLogicalDevice() {
+    void KneVkCore::createLogicalDevice() {
         QueueFamilyIndices indices = findQueueFamilies(physicalDevice);
 
         std::vector<VkDeviceQueueCreateInfo> queueCreateInfos;

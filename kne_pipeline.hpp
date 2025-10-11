@@ -22,6 +22,9 @@ namespace kne{
             KnePipeline(KnePipelineConfig config);
             ~KnePipeline();
 
+            inline VkRenderPass& getLinkRenderPass() { return renderPass; }
+            inline VkPipeline& getLinkGraphicsPipeline() { return graphicsPipeline; }
+
         private:
             KnePipelineConfig config;
             VkDevice &device;

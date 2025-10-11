@@ -5,6 +5,7 @@
 
 #include <vulkan/vulkan.h>
 #include <vector>
+#include <vulkan/vulkan_core.h>
 
 namespace kne {
 
@@ -25,11 +26,14 @@ namespace kne {
             KneVkSwapChain(KneVkSwapChainConfig kneVkSwapChainConfig);
             KneVkSwapChain(KneVkCore *kneVkCore, KneWindow *kneWindow);
             ~KneVkSwapChain();
+    
+            inline VkFormat& getLinkSwapChainImageFormat() { return swapChainImageFormat; };
+            inline VkExtent2D& getLinkSwapChainExtent() { return swapChainExtent; }
+            inline std::vector<VkFramebuffer>& getLinkSwapChainFramebuffers() { return swapChainFramebuffers; };       
 
-            VkFormat& getLinkSwapChainImageFormat() { return swapChainImageFormat; };
-            
-       
             static SwapChainSupportDetails querySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR &surface);
+            void createFramebuffers(VkRenderPass &renderPass);
+
         private:
             void init();        
 
@@ -45,6 +49,7 @@ namespace kne {
             VkFormat swapChainImageFormat;
             VkExtent2D swapChainExtent;
             std::vector<VkImageView> swapChainImageViews;
+            std::vector<VkFramebuffer> swapChainFramebuffers;
         
             void createSwapChain();
             SwapChainSupportDetails querySwapChainSupport(VkPhysicalDevice device);

@@ -34,6 +34,7 @@ int main(){
     };
     KnePipeline knePipeline{knePipelineConfig};
 
+    kneVkSwapChain.createFramebuffers(knePipeline.getLinkRenderPass());
 
     while(!kneWindow.getClose()){
         
