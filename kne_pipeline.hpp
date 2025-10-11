@@ -4,6 +4,7 @@
 
 #include <string>
 #include <vector>
+#include <vulkan/vulkan_core.h>
 
 namespace kne{
     struct KnePipelineConfig{
@@ -15,14 +16,15 @@ namespace kne{
     class KnePipeline{
     public:
         KnePipeline(KnePipelineConfig config);
+        ~KnePipeline();
 
     private:
         KnePipelineConfig config;
+        VkPipelineLayout pipelineLayout;
+
         static std::vector<char> readFile(const std::string& filepath);
-
-        void createGraphicsPipeline(const std::string& vertFilepath, const std::string& fragFilepath);
-
-        VkShaderModule createShaderModule(const std::vector<char>& code);
+        VkShaderModule createShaderModule(const std::vector<char>& code, VkDevice &device);
+        void createGraphicsPipeline(VkDevice &device);
 
 };
 }

@@ -34,6 +34,6 @@ int main(){
     
 
     while(!kneWindow.getClose()){
-        std::cout << "app started";
+        
     } 
 }
