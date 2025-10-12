@@ -1,30 +1,33 @@
 CXX = clang++
-CXXFLAGS = -std=c++23 -O2
-DEBUGFLAGS = -g -DDEBUG -DENABLE_VALIDATION_LAYERS
+CXXFLAGS = -std=c++23 -Iinclude
+DEBUGFLAGS = -g -DDEBUG
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread -lX11 -lXxf86vm -lXrandr -lXi
 
-SRC = kne_window.cpp kne_vkcore.cpp kne_vkswapchain.cpp kne_vkpipeline.cpp kne_vkcommandmanager.cpp kne_vksyncmanager.cpp main.cpp
-HEADERS = kne_window.hpp kne_vkcore.hpp kne_vkswapchain.cpp kne_vkpipeline.hpp
+TARGET = KneTest
 BUILD_DIR = build
-TARGET = $(BUILD_DIR)/app
+OBJ_DIR = $(BUILD_DIR)/obj
+SRC_DIR = src
+
+SRC = $(wildcard $(SRC_DIR)/*.cpp)
+OBJ = $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.o, $(SRC))
+BIN = $(BUILD_DIR)/$(TARGET)
 
 
-OBJS = $(patsubst %.cpp, $(BUILD_DIR)/%.o, $(SRC))
+all: $(BIN)
 
-.PHONY: all test clean
+$(BIN): $(OBJ)
+	@mkdir -p $(BUILD_DIR)
+	$(CXX) $(OBJ) -o $@ $(LDFLAGS)
 
-all: $(TARGET)
-
-$(TARGET): $(OBJS)
-	@mkdir -p $(@D)
-	$(CXX) $(OBJS) -o $(TARGET) $(LDFLAGS)
-
-$(BUILD_DIR)/%.o: %.cpp $(HEADERS)
+$(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp
 	@mkdir -p $(@D)
 	$(CXX) $(CXXFLAGS) $(DEBUGFLAGS) -c $< -o $@
 
-test: $(TARGET)
-	./$(TARGET)
+.PHONY: test clean
+
+test: $(BIN)
+	./$<
 
 clean:
 	rm -rf $(BUILD_DIR)
+
