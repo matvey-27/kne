@@ -8,6 +8,7 @@ namespace kne {
 
 struct KneVkSyncMenagerConfig {
     KneVkCore *kneVkCore;
+    const int MAX_FRAMES_IN_FLIGHT = 2;
 };
 
 class KneVkSyncMenager {
@@ -15,15 +16,16 @@ class KneVkSyncMenager {
         KneVkSyncMenager(KneVkSyncMenagerConfig config);
         ~KneVkSyncMenager();
 
-        inline VkSemaphore& getLinkImageAvailableSemaphore() { return imageAvailableSemaphore; };
-        inline VkSemaphore& getLinkRenderFinishedSemaphore() { return renderFinishedSemaphore; };
-        inline VkFence& getLineInFlightFence() { return inFlightFence; };
-
+        inline std::vector<VkSemaphore>& getLinkImageAvailableSemaphores() { return imageAvailableSemaphores; };
+        inline std::vector<VkSemaphore>& getLinkRenderFinishedSemaphores() { return renderFinishedSemaphores; };
+        inline std::vector<VkFence>& getLineInFlightFences() { return inFlightFences; };
     private:
+        const int MAX_FRAMES_IN_FLIGHT;
+
         VkDevice &device;
-        VkSemaphore imageAvailableSemaphore;
-        VkSemaphore renderFinishedSemaphore;
-        VkFence inFlightFence;
+        std::vector<VkSemaphore> imageAvailableSemaphores;
+        std::vector<VkSemaphore> renderFinishedSemaphores;
+        std::vector<VkFence> inFlightFences;
 
         void createSyncObjects();
 

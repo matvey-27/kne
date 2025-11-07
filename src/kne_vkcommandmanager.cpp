@@ -2,7 +2,6 @@
 #include "kne_vkswapchain.hpp"
 
 namespace kne {
-    
     KneCommandManager::KneCommandManager(KneCommandManagerConfig config) : 
         kneVkCore(*config.kneVkCore),
         device(kneVkCore.getLinkDevice()),
@@ -10,7 +9,8 @@ namespace kne {
         swapChainExtent(config.kneVkSwapChain->getLinkSwapChainExtent()),
         swapChainFramebuffers(config.kneVkSwapChain->getLinkSwapChainFramebuffers()),
         renderPass(config.kneVkPipeline->getLinkRenderPass()),
-        graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()){
+        graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
+        MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
 
         if(config.kneVkCore == nullptr){
             throw std::runtime_error("KneVkCore error -> kneVkCore not init");
@@ -45,13 +45,18 @@ namespace kne {
     }
 
     void KneCommandManager::createCommandBuffer() {
+        commandBuffers.resize(MAX_FRAMES_IN_FLIGHT);
+
         VkCommandBufferAllocateInfo allocInfo{};
         allocInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO;
         allocInfo.commandPool = commandPool;
         allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         allocInfo.commandBufferCount = 1;
 
-        if (vkAllocateCommandBuffers(device, &allocInfo, &commandBuffer) != VK_SUCCESS) {
+        allocInfo.commandBufferCount = (uint32_t) commandBuffers.size();
+
+
+        if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffers.data()) != VK_SUCCESS) {
             throw std::runtime_error("failed to allocate command buffers!");
         }
     }
@@ -80,21 +85,21 @@ namespace kne {
 
         vkCmdBindPipeline(commandBuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, graphicsPipeline);
 
-            VkViewport viewport{};
-            viewport.x = 0.0f;
-            viewport.y = 0.0f;
-            viewport.width = (float) swapChainExtent.width;
-            viewport.height = (float) swapChainExtent.height;
-            viewport.minDepth = 0.0f;
-            viewport.maxDepth = 1.0f;
-            vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
+        VkViewport viewport{};
+        viewport.x = 0.0f;
+        viewport.y = 0.0f;
+        viewport.width = (float) swapChainExtent.width;
+        viewport.height = (float) swapChainExtent.height;
+        viewport.minDepth = 0.0f;
+        viewport.maxDepth = 1.0f;
+        vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
 
-            VkRect2D scissor{};
-            scissor.offset = {0, 0};
-            scissor.extent = swapChainExtent;
-            vkCmdSetScissor(commandBuffer, 0, 1, &scissor);            
+        VkRect2D scissor{};
+        scissor.offset = {0, 0};
+        scissor.extent = swapChainExtent;
+        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);            
 
-            vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+        vkCmdDraw(commandBuffer, 3, 1, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
 
@@ -103,7 +108,4 @@ namespace kne {
             throw std::runtime_error("failed to record command buffer!");
         }
     }
-
-
-
 }

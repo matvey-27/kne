@@ -13,17 +13,20 @@ namespace kne{
         KneVkCore *kneVkCore;
         KneVkSwapChain *kneVkSwapChain;
         KneVkPipeline *kneVkPipeline;
+        const int MAX_FRAMES_IN_FLIGHT = 2;
     };
     
     class KneCommandManager{
         public:
             KneCommandManager(KneCommandManagerConfig config);
             ~KneCommandManager();
-            inline VkCommandBuffer& getLinkCommandBuffer() { return commandBuffer; };
+            inline std::vector<VkCommandBuffer>& getLinkCommandBuffers() { return commandBuffers; };
 
             void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
 
         private:       
+            const int MAX_FRAMES_IN_FLIGHT;
+
             KneVkCore &kneVkCore;
             VkDevice &device;
             VkPhysicalDevice &physicalDevice;
@@ -33,7 +36,11 @@ namespace kne{
             VkPipeline &graphicsPipeline;
 
             VkCommandPool commandPool;
-            VkCommandBuffer commandBuffer;
+            std::vector<VkCommandBuffer> commandBuffers;
+
+            std::vector<VkSemaphore> imageAvailableSemaphores;
+            std::vector<VkSemaphore> renderFinishedSemaphores;
+            std::vector<VkFence> inFlightFences;
 
             void createCommandPool();
             void createCommandBuffer();

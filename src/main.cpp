@@ -9,12 +9,13 @@ using namespace kne;
 
 int main(){
 
+    const int MAX_FRAMES_IN_FLIGHT = 2;
+
     static constexpr int WIDTH = 800;
     static constexpr int HEIGHT = 600;
     
     KneWindow kneWindow {WIDTH, HEIGHT, "first_app"};
 
-     
     KneVkCoreConfig kneVkCoreConfig {
         true,
         "first app",
@@ -38,10 +39,13 @@ int main(){
 
     kneVkSwapChain.createFramebuffers(KneVkPipeline.getLinkRenderPass());
     
+
+
     KneCommandManagerConfig kneCommandManegerConfig{
         &kneVkCore,
         &kneVkSwapChain,
-        &KneVkPipeline
+        &KneVkPipeline,
+        2
     };
     KneCommandManager kneVkCommandManager {kneCommandManegerConfig};
     
@@ -54,39 +58,42 @@ int main(){
     auto presentQueue = kneVkCore.getLinkPresentQueue();
     auto graphicsQueue = kneVkCore.getLinkGraphicsQueue();
     auto swapChain = kneVkSwapChain.getLinkSwapChain();
-    auto commandBuffer = kneVkCommandManager.getLinkCommandBuffer();
-    VkSemaphore& imageAvailableSemaphore = kneVkSyncMenager.getLinkImageAvailableSemaphore();
-    VkSemaphore& renderFinishedSemaphore = kneVkSyncMenager.getLinkRenderFinishedSemaphore();
-    VkFence& inFlightFence = kneVkSyncMenager.getLineInFlightFence();
+    auto commandBuffers = kneVkCommandManager.getLinkCommandBuffers();
+    auto imageAvailableSemaphores = kneVkSyncMenager.getLinkImageAvailableSemaphores();
+    auto renderFinishedSemaphores = kneVkSyncMenager.getLinkRenderFinishedSemaphores();
+    auto inFlightFences = kneVkSyncMenager.getLineInFlightFences();
+        
+    uint32_t currentFrame = 0;
 
     while(!kneWindow.getClose()){
         glfwPollEvents();
-        vkWaitForFences(device, 1, &inFlightFence, VK_TRUE, UINT64_MAX);
-        vkResetFences(device, 1, &inFlightFence);
+        vkWaitForFences(device, 1, &inFlightFences[currentFrame], VK_TRUE, UINT64_MAX);
+        vkResetFences(device, 1, &inFlightFences[currentFrame]);     
 
         uint32_t imageIndex;
-        vkAcquireNextImageKHR(device, swapChain, UINT64_MAX, imageAvailableSemaphore, VK_NULL_HANDLE, &imageIndex);
+        vkAcquireNextImageKHR(device, swapChain, UINT64_MAX, imageAvailableSemaphores[currentFrame], VK_NULL_HANDLE, &imageIndex);
 
-        vkResetCommandBuffer(commandBuffer, /*VkCommandBufferResetFlagBits*/ 0);
-        kneVkCommandManager.recordCommandBuffer(commandBuffer, imageIndex);
+        vkResetCommandBuffer(commandBuffers[currentFrame],  0);
+        kneVkCommandManager.recordCommandBuffer(commandBuffers[currentFrame], imageIndex);
+
 
         VkSubmitInfo submitInfo{};
         submitInfo.sType = VK_STRUCTURE_TYPE_SUBMIT_INFO;
 
-        VkSemaphore waitSemaphores[] = {imageAvailableSemaphore};
+        VkSemaphore waitSemaphores[] = {imageAvailableSemaphores[currentFrame]};
         VkPipelineStageFlags waitStages[] = {VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT};
         submitInfo.waitSemaphoreCount = 1;
         submitInfo.pWaitSemaphores = waitSemaphores;
         submitInfo.pWaitDstStageMask = waitStages;
 
         submitInfo.commandBufferCount = 1;
-        submitInfo.pCommandBuffers = &commandBuffer;
+        submitInfo.pCommandBuffers = &commandBuffers[currentFrame];
 
-        VkSemaphore signalSemaphores[] = {renderFinishedSemaphore};
+        VkSemaphore signalSemaphores[] = {renderFinishedSemaphores[currentFrame]};
         submitInfo.signalSemaphoreCount = 1;
         submitInfo.pSignalSemaphores = signalSemaphores;
 
-        if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, inFlightFence) != VK_SUCCESS) {
+        if (vkQueueSubmit(graphicsQueue, 1, &submitInfo, inFlightFences[currentFrame]) != VK_SUCCESS) {
             throw std::runtime_error("failed to submit draw command buffer!");
         }
 
@@ -103,5 +110,7 @@ int main(){
         presentInfo.pImageIndices = &imageIndex;
 
         vkQueuePresentKHR(presentQueue, &presentInfo);
+
+        currentFrame = (currentFrame + 1) % MAX_FRAMES_IN_FLIGHT;
     } 
 }
