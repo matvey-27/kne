@@ -18,7 +18,8 @@ class KneVkSyncMenager {
 
         inline std::vector<VkSemaphore>& getLinkImageAvailableSemaphores() { return imageAvailableSemaphores; };
         inline std::vector<VkSemaphore>& getLinkRenderFinishedSemaphores() { return renderFinishedSemaphores; };
-        inline std::vector<VkFence>& getLineInFlightFences() { return inFlightFences; };
+        inline std::vector<VkFence>& getLinkInFlightFences() { return inFlightFences; };
+
     private:
         const int MAX_FRAMES_IN_FLIGHT;
 

@@ -22,17 +22,31 @@ namespace kne {
         public:
             KneVkRender(KneVkRenderConfig config);
             ~KneVkRender();
-
-            void main_loop();
+            
+            void drawFrame();
 
         private:
             int const MAX_FRAMES_IN_FLIGHT;
             KneWindow *kneWindow;
 
+            bool &framebufferResized;
+            uint32_t currentFrame = 0;
+
             KneVkCore kneVkCore;
             KneVkSwapChain kneVkSwapChain;
-            KneVkPipeline KneVkPipeline;
+            KneVkPipeline kneVkPipeline;
             KneCommandManager kneVkCommandManager;
             KneVkSyncMenager kneVkSyncMenager;
+
+            VkDevice &device;
+            VkQueue &presentQueue;
+            VkQueue &graphicsQueue;        
+            VkSwapchainKHR &swapChain; 
+            std::vector<VkCommandBuffer> &commandBuffers;        
+            std::vector<VkSemaphore> &imageAvailableSemaphores;
+            std::vector<VkSemaphore> &renderFinishedSemaphores; 
+            std::vector<VkFence> &inFlightFences; 
+
+            void recreateSwapChain();
     };
 }

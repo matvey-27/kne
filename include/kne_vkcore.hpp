@@ -2,7 +2,6 @@
 
 #include "kne_window.hpp"
 
-#include <regex>
 #include <vulkan/vulkan.h>
 #include <string>
 #include <vector>
@@ -21,13 +20,13 @@ namespace kne{
     VkResult CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger);
     void DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, const VkAllocationCallbacks* pAllocator);
     
-     struct KneVkCoreConfig {
+    struct KneVkCoreConfig {
         bool enableValidationLayers = false;
         std::string applicationName = "kumori node app";
         KneWindow *kneWindow;
     };
 
-     struct QueueFamilyIndices {
+    struct QueueFamilyIndices {
         std::optional<uint32_t> graphicsFamily;
         std::optional<uint32_t> presentFamily;
 
@@ -41,11 +40,12 @@ namespace kne{
              KneVkCore(KneVkCoreConfig config);
             ~KneVkCore();
             
-            inline VkSurfaceKHR& getLinkSurface() { return surface; };
+            inline VkSurfaceKHR& getLinkSurface() { return surface; }
             inline VkPhysicalDevice& getLinkPhysicalDevice() { return physicalDevice; }
             inline VkDevice& getLinkDevice() { return device; }
-            inline VkQueue& getLinkGraphicsQueue() { return graphicsQueue; };
-            inline VkQueue& getLinkPresentQueue() { return presentQueue; };
+            inline VkQueue& getLinkGraphicsQueue() { return graphicsQueue; }
+            inline VkQueue& getLinkPresentQueue() { return presentQueue; }
+            inline void deviceWaitIdle() { vkDeviceWaitIdle(device); }
             
             QueueFamilyIndices findQueueFamilies(VkPhysicalDevice device);
         private:
@@ -73,6 +73,6 @@ namespace kne{
                 const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
                 void* pUserData);
             void setupDebugMessenger();
-};
+    };
 
 }

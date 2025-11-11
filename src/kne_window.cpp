@@ -9,19 +9,6 @@
 #include <algorithm>
 
 namespace kne {
-    VKAPI_ATTR VkBool32 VKAPI_CALL debugCallback(
-        VkDebugUtilsMessageSeverityFlagBitsEXT messageSeverity,
-        VkDebugUtilsMessageTypeFlagsEXT messageType,
-        const VkDebugUtilsMessengerCallbackDataEXT* pCallbackData,
-        void* pUserData) {
-
-        if (messageSeverity >= VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT) {
-            std::cerr << "Validation Layer (Minimal): " << pCallbackData->pMessage << std::endl;
-        }
-
-        return VK_FALSE;
-    }
-
     KneWindow::KneWindow(int w, int h, std::string name) : width(w), height(h), windowsName(name) {
         initWindow();
 
@@ -38,6 +25,11 @@ namespace kne {
         glfwDestroyWindow(window);
         glfwTerminate();
     }
+
+    void KneWindow::framebufferResizeCallback(GLFWwindow* window, int width, int height){
+        auto app = reinterpret_cast<KneWindow*>(glfwGetWindowUserPointer(window));
+        app->framebufferResized = true;
+    };
 
     bool KneWindow::getClose(){
         return glfwWindowShouldClose(window);
@@ -74,11 +66,12 @@ namespace kne {
         };
         
         glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-        glfwWindowHint(GLFW_RESIZABLE, GLFW_FALSE);
         
         window = glfwCreateWindow(width, height, windowsName.c_str(), nullptr, nullptr);
         if (window == nullptr){
             throw std::runtime_error("error create glfw_window");
         }
+        glfwSetWindowUserPointer(window, this);
+        glfwSetFramebufferSizeCallback(window, framebufferResizeCallback);
     }
 }

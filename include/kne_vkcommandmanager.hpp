@@ -22,14 +22,17 @@ namespace kne{
             ~KneCommandManager();
             inline std::vector<VkCommandBuffer>& getLinkCommandBuffers() { return commandBuffers; };
 
+            void updateSwapchainResources();
             void recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex);
 
         private:       
             const int MAX_FRAMES_IN_FLIGHT;
+            
 
             KneVkCore &kneVkCore;
             VkDevice &device;
             VkPhysicalDevice &physicalDevice;
+            KneVkSwapChain &kneVkSwapChain;
             VkExtent2D &swapChainExtent;
             std::vector<VkFramebuffer> &swapChainFramebuffers;
             VkRenderPass &renderPass;

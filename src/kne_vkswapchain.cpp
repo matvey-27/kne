@@ -28,11 +28,28 @@ namespace kne{
     }
 
     KneVkSwapChain::~KneVkSwapChain() {
-        vkDestroySwapchainKHR(device, swapChain, nullptr);
-            
+        for (auto framebuffer : swapChainFramebuffers) {
+            vkDestroyFramebuffer(device, framebuffer, nullptr);
+        }
+
         for (auto imageView : swapChainImageViews) {
             vkDestroyImageView(device, imageView, nullptr);
         }
+        
+        vkDestroySwapchainKHR(device, swapChain, nullptr);
+    }
+
+    void KneVkSwapChain::cleanup(){
+        for (auto framebuffer : swapChainFramebuffers) {
+            vkDestroyFramebuffer(device, framebuffer, nullptr);
+        }
+
+        for (auto imageView : swapChainImageViews) {
+            vkDestroyImageView(device, imageView, nullptr);
+        }
+        
+        vkDestroySwapchainKHR(device, swapChain, nullptr);
+
     }
 
     SwapChainSupportDetails KneVkSwapChain::querySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR &surface) {

@@ -6,8 +6,9 @@ namespace kne {
         kneVkCore(*config.kneVkCore),
         device(kneVkCore.getLinkDevice()),
         physicalDevice(kneVkCore.getLinkPhysicalDevice()),
-        swapChainExtent(config.kneVkSwapChain->getLinkSwapChainExtent()),
-        swapChainFramebuffers(config.kneVkSwapChain->getLinkSwapChainFramebuffers()),
+        kneVkSwapChain(*config.kneVkSwapChain),
+        swapChainExtent(kneVkSwapChain.getLinkSwapChainExtent()),
+        swapChainFramebuffers(kneVkSwapChain.getLinkSwapChainFramebuffers()),
         renderPass(config.kneVkPipeline->getLinkRenderPass()),
         graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
         MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
@@ -54,7 +55,6 @@ namespace kne {
         allocInfo.commandBufferCount = 1;
 
         allocInfo.commandBufferCount = (uint32_t) commandBuffers.size();
-
 
         if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffers.data()) != VK_SUCCESS) {
             throw std::runtime_error("failed to allocate command buffers!");
@@ -108,4 +108,10 @@ namespace kne {
             throw std::runtime_error("failed to record command buffer!");
         }
     }
+
+    void KneCommandManager::updateSwapchainResources() {
+        swapChainExtent = kneVkSwapChain.getLinkSwapChainExtent();
+        swapChainFramebuffers = kneVkSwapChain.getLinkSwapChainFramebuffers();
+    }
+
 }

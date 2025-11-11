@@ -13,6 +13,13 @@ namespace kne {
     public:
         KneWindow(int w, int h, std::string name);
         ~KneWindow();
+ 
+        inline bool &getLinkFrameBufferResized() { return framebufferResized; }
+        inline void getFramebufferSize(int &width, int &height) { glfwGetFramebufferSize(window, &width, &height); }
+        inline void waitEvents() { glfwWaitEvents(); }
+        inline void pollEvents() { glfwPollEvents(); }
+
+        static void framebufferResizeCallback(GLFWwindow* window, int width, int height);
 
         bool getClose();
         std::vector<const char*> extensions;
@@ -24,9 +31,11 @@ namespace kne {
 
         const int width;
         const int height; 
-
+        
         std::string windowsName;
         GLFWwindow* window;
+        
+        bool framebufferResized = false;
     };
 
 }
