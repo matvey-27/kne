@@ -37,6 +37,7 @@ namespace kne{
             std::vector<VkFramebuffer> &swapChainFramebuffers;
             VkRenderPass &renderPass;
             VkPipeline &graphicsPipeline;
+            VkBuffer &vertexBuffer;
 
             VkCommandPool commandPool;
             std::vector<VkCommandBuffer> commandBuffers;

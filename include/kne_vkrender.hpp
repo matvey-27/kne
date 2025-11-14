@@ -1,4 +1,9 @@
+#include <vector>
+#include <array>
 #include <string>
+
+#include <glm/glm.hpp>
+#include <vulkan/vulkan.h>
 
 #include "kne_window.hpp"
 

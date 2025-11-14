@@ -1,6 +1,8 @@
 #include "kne_vkcommandmanager.hpp"
 #include "kne_vkswapchain.hpp"
 
+#include <stdexcept>
+
 namespace kne {
     KneCommandManager::KneCommandManager(KneCommandManagerConfig config) : 
         kneVkCore(*config.kneVkCore),
@@ -11,6 +13,7 @@ namespace kne {
         swapChainFramebuffers(kneVkSwapChain.getLinkSwapChainFramebuffers()),
         renderPass(config.kneVkPipeline->getLinkRenderPass()),
         graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
+        vertexBuffer(config.kneVkPipeline->getLinkVertexBuffer()),
         MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
 
         if(config.kneVkCore == nullptr){
@@ -99,10 +102,13 @@ namespace kne {
         scissor.extent = swapChainExtent;
         vkCmdSetScissor(commandBuffer, 0, 1, &scissor);            
 
-        vkCmdDraw(commandBuffer, 3, 1, 0, 0);
+        VkBuffer vertexBuffers[] = {vertexBuffer};
+        VkDeviceSize offsets[] = {0};
+        vkCmdBindVertexBuffers(commandBuffer, 0, 1, vertexBuffers, offsets);
+
+        vkCmdDraw(commandBuffer, static_cast<uint32_t>(vertices.size()), 1, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
-
         
         if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {
             throw std::runtime_error("failed to record command buffer!");
