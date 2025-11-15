@@ -7,7 +7,7 @@
 #include <vector>
 #include <vulkan/vulkan_core.h>
 
-namespace kne {
+namespace kne_vulkan {
 
     struct SwapChainSupportDetails {
         VkSurfaceCapabilitiesKHR capabilities;
@@ -16,7 +16,7 @@ namespace kne {
     };
 
     struct KneVkSwapChainConfig {
-        KneWindow *kneWindow;
+        kne::KneWindow *kneWindow;
         KneVkCore *kneVkCore;
     };
     
@@ -24,7 +24,7 @@ namespace kne {
         public:
             
             KneVkSwapChain(KneVkSwapChainConfig kneVkSwapChainConfig);
-            KneVkSwapChain(KneVkCore *kneVkCore, KneWindow *kneWindow);
+            KneVkSwapChain(KneVkCore *kneVkCore, kne::KneWindow *kneWindow);
             ~KneVkSwapChain();
 
             void cleanup();
@@ -43,7 +43,7 @@ namespace kne {
             void init();        
 
             KneVkCore *kneVkCore;        
-            KneWindow *kneWindow;
+            kne::KneWindow *kneWindow;
 
             VkPhysicalDevice &physicalDevice;
             VkDevice &device;

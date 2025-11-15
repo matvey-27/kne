@@ -4,7 +4,7 @@
 
 #include <vulkan/vulkan.h>
 
-namespace kne {
+namespace kne_vulkan {
 
 struct KneVkSyncMenagerConfig {
     KneVkCore *kneVkCore;

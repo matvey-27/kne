@@ -1,5 +1,5 @@
-#include "kne_vkcore.hpp"
-#include "kne_vkswapchain.hpp"
+#include "kne_vulkan/kne_vkcore.hpp"
+#include "kne_vulkan/kne_vkswapchain.hpp"
 
 #include <iostream>
 #include <set>
@@ -7,7 +7,7 @@
 #include <cstring>
 
 
-namespace kne{
+namespace kne_vulkan{
     VkResult CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger) {
         auto func = (PFN_vkCreateDebugUtilsMessengerEXT) vkGetInstanceProcAddr(instance, "vkCreateDebugUtilsMessengerEXT");
         if (func != nullptr) {

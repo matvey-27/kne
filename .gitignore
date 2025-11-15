@@ -1,6 +1,8 @@
+node.md
 .clangd
+
+.cache/
 .vscode/
-
+docs/doxygen/
 build/
-
 shaders/*.spv

@@ -1,6 +1,8 @@
-#include "kne_vksyncmanager.hpp"
+#include "kne_vulkan/kne_vksyncmanager.hpp"
 
-namespace kne{
+#include <stdexcept>
+
+namespace kne_vulkan { 
     
     KneVkSyncMenager::KneVkSyncMenager(KneVkSyncMenagerConfig config) : device(config.kneVkCore->getLinkDevice()), MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
         if(config.kneVkCore == nullptr){

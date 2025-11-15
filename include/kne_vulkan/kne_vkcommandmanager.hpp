@@ -1,17 +1,20 @@
 #pragma once
 
-#include "kne_vkpipeline.hpp"
 #include "kne_vkcore.hpp"
+#include "kne_vkbuffermanager.hpp"
+#include "kne_vkpipeline.hpp"
 #include "kne_vkswapchain.hpp"
 
 #include <vulkan/vulkan.h>
 #include <vulkan/vulkan_core.h>
 
-namespace kne{
+namespace kne_vulkan{
 
     struct KneCommandManagerConfig {
         KneVkCore *kneVkCore;
+        KneVkBufferManager *kneVkBufferManager;
         KneVkSwapChain *kneVkSwapChain;
+
         KneVkPipeline *kneVkPipeline;
         const int MAX_FRAMES_IN_FLIGHT = 2;
     };

@@ -1,9 +1,11 @@
-#include "kne_vkcommandmanager.hpp"
-#include "kne_vkswapchain.hpp"
+#include "kne_vulkan/kne_vkcommandmanager.hpp"
+#include "kne_vulkan/kne_vkswapchain.hpp"
+
+#include "tringle.hh" 
 
 #include <stdexcept>
 
-namespace kne {
+namespace kne_vulkan {
     KneCommandManager::KneCommandManager(KneCommandManagerConfig config) : 
         kneVkCore(*config.kneVkCore),
         device(kneVkCore.getLinkDevice()),
@@ -13,7 +15,7 @@ namespace kne {
         swapChainFramebuffers(kneVkSwapChain.getLinkSwapChainFramebuffers()),
         renderPass(config.kneVkPipeline->getLinkRenderPass()),
         graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
-        vertexBuffer(config.kneVkPipeline->getLinkVertexBuffer()),
+        vertexBuffer(config.kneVkBufferManager->getLinkVertexBuffer()),
         MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
 
         if(config.kneVkCore == nullptr){

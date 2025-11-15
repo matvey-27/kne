@@ -8,14 +8,14 @@
 #include <optional>
 #include <vulkan/vulkan_core.h>
 
-const std::vector<const char*> deviceExtensions = {
-    VK_KHR_SWAPCHAIN_EXTENSION_NAME
-};
-const std::vector<const char*> validationLayers = {
-    "VK_LAYER_KHRONOS_validation"
-};
+namespace kne_vulkan{
 
-namespace kne{
+    const std::vector<const char*> deviceExtensions = {
+        VK_KHR_SWAPCHAIN_EXTENSION_NAME
+    };
+    const std::vector<const char*> validationLayers = {
+        "VK_LAYER_KHRONOS_validation"
+    };
         
     VkResult CreateDebugUtilsMessengerEXT(VkInstance instance, const VkDebugUtilsMessengerCreateInfoEXT* pCreateInfo, const VkAllocationCallbacks* pAllocator, VkDebugUtilsMessengerEXT* pDebugMessenger);
     void DestroyDebugUtilsMessengerEXT(VkInstance instance, VkDebugUtilsMessengerEXT debugMessenger, const VkAllocationCallbacks* pAllocator);
@@ -23,7 +23,7 @@ namespace kne{
     struct KneVkCoreConfig {
         bool enableValidationLayers = false;
         std::string applicationName = "kumori node app";
-        KneWindow *kneWindow;
+        kne::KneWindow *kneWindow;
     };
 
     struct QueueFamilyIndices {

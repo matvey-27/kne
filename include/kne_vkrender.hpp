@@ -1,17 +1,19 @@
+#pragma once
+
 #include <vector>
-#include <array>
 #include <string>
 
 #include <glm/glm.hpp>
 #include <vulkan/vulkan.h>
 
 #include "kne_window.hpp"
+#include "kne_vulkan/kne_vkbuffermanager.hpp"
+#include "kne_vulkan/kne_vkcore.hpp"
+#include "kne_vulkan/kne_vkswapchain.hpp"
 
-#include "kne_vkcore.hpp"
-#include "kne_vkswapchain.hpp"
-#include "kne_vkpipeline.hpp"
-#include "kne_vkcommandmanager.hpp"
-#include "kne_vksyncmanager.hpp"
+#include "kne_vulkan/kne_vkpipeline.hpp"
+#include "kne_vulkan/kne_vkcommandmanager.hpp"
+#include "kne_vulkan/kne_vksyncmanager.hpp"
 
 namespace kne {
     struct KneVkRenderConfig{
@@ -37,11 +39,12 @@ namespace kne {
             bool &framebufferResized;
             uint32_t currentFrame = 0;
 
-            KneVkCore kneVkCore;
-            KneVkSwapChain kneVkSwapChain;
-            KneVkPipeline kneVkPipeline;
-            KneCommandManager kneVkCommandManager;
-            KneVkSyncMenager kneVkSyncMenager;
+            kne_vulkan::KneVkCore kneVkCore;
+            kne_vulkan::KneVkBufferManager kneVkBufferManager;
+            kne_vulkan::KneVkSwapChain kneVkSwapChain;
+            kne_vulkan::KneVkPipeline kneVkPipeline;
+            kne_vulkan::KneCommandManager kneVkCommandManager;
+            kne_vulkan::KneVkSyncMenager kneVkSyncMenager;
 
             VkDevice &device;
             VkQueue &presentQueue;

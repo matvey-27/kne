@@ -1,11 +1,11 @@
-#include "kne_vkswapchain.hpp"
-#include "kne_vkcore.hpp"
+#include "kne_vulkan/kne_vkswapchain.hpp"
+#include "kne_vulkan/kne_vkcore.hpp"
 #include "kne_window.hpp"
 
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
-namespace kne{
+namespace kne_vulkan {
     
     void KneVkSwapChain::init(){
         if(kneVkCore == nullptr){
@@ -23,7 +23,7 @@ namespace kne{
         init();
     }
     
-    KneVkSwapChain::KneVkSwapChain(KneVkCore *kneVkCore, KneWindow *kneWindow) : kneVkCore(kneVkCore), kneWindow(kneWindow),  device(kneVkCore->getLinkDevice()), physicalDevice(kneVkCore->getLinkPhysicalDevice()), surface(kneVkCore->getLinkSurface()) {
+    KneVkSwapChain::KneVkSwapChain(KneVkCore *kneVkCore, kne::KneWindow *kneWindow) : kneVkCore(kneVkCore), kneWindow(kneWindow),  device(kneVkCore->getLinkDevice()), physicalDevice(kneVkCore->getLinkPhysicalDevice()), surface(kneVkCore->getLinkSurface()) {
         init();
     }
 
