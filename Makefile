@@ -3,26 +3,22 @@ CXXFLAGS = -std=c++23 -Iinclude
 DEBUGFLAGS = -g -DDEBUG
 LDFLAGS = -lglfw -lvulkan -ldl -lpthread -lX11 -lXxf86vm -lXrandr -lXi
 
-TARGET = KneTest
+TARGET = app
 BUILD_DIR = build
 OBJ_DIR = $(BUILD_DIR)/obj
 SRC_DIR = src
 
-VULKAN_SRC = $(SRC_DIR)/kne_vulkan/kne_vkcommandmanager.cpp \
-             $(SRC_DIR)/kne_vulkan/kne_vkcore.cpp \
-             $(SRC_DIR)/kne_vulkan/kne_vkpipeline.cpp \
-             $(SRC_DIR)/kne_vulkan/kne_vkswapchain.cpp \
-             $(SRC_DIR)/kne_vulkan/kne_vksyncmanager.cpp \
-             $(SRC_DIR)/kne_vulkan/kne_vkbuffermanager.cpp \
-
-
-MAIN_SRC = $(SRC_DIR)/kne_vkrender.cpp \
-           $(SRC_DIR)/kne_window.cpp \
-           $(SRC_DIR)/main.cpp
+VULKAN_SRC = $(SRC_DIR)/kne_vulkan/*.cpp
+MAIN_SRC =	$(SRC_DIR)/*.cpp
 
 SRC = $(VULKAN_SRC) $(MAIN_SRC)
 OBJ = $(patsubst $(SRC_DIR)/%.cpp, $(OBJ_DIR)/%.o, $(SRC))
 BIN = $(BUILD_DIR)/$(TARGET)
+
+FORMAT_TARGETS = $(SRC) ./include/*.hpp ./include/kne_vulkan/*.hpp
+CLANG_FORMAT = clang-format
+
+.PHONY: all test clean shaders format format-check
 
 all: $(BIN) shaders
 
@@ -44,7 +40,17 @@ $(BUILD_DIR)/shaders/vert.spv: shaders/vert.spv
 	@mkdir -p $(BUILD_DIR)/shaders
 	cp $< $@
 
-.PHONY: test clean all shaders
+format:
+	$(CLANG_FORMAT) -i $(FORMAT_TARGETS)
+	@echo "✓ Code formatted"
+
+format-check:
+	$(CLANG_FORMAT) --dry-run --Werror $(FORMAT_TARGETS)
+	@echo "✓ Code formatting is correct"
+
+format-list:
+	@echo "Files to format:"
+	@echo $(FORMAT_TARGETS) | tr ' ' '\n'
 
 test: $(BIN)
 	./$(BIN)

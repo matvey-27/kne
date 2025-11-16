@@ -5,54 +5,72 @@
 #include <stdexcept>
 #include <vulkan/vulkan_core.h>
 
-namespace kne_vulkan {
-    
-    void KneVkSwapChain::init(){
-        if(kneVkCore == nullptr){
+namespace kne_vulkan
+{
+
+    void KneVkSwapChain::init()
+    {
+        if (kneVkCore == nullptr)
+        {
             throw std::runtime_error("KneVkCore error -> kneVkCore not init");
         }
-        if(kneWindow == nullptr){
+        if (kneWindow == nullptr)
+        {
             throw std::runtime_error("KneDevicesConfig error -> kneWindow not init");
         }
 
         createSwapChain();
         createImageViews();
     }
-    
-    KneVkSwapChain::KneVkSwapChain(KneVkSwapChainConfig kneVkSwapChainConfig) : kneVkCore(kneVkSwapChainConfig.kneVkCore), kneWindow(kneVkSwapChainConfig.kneWindow),  device(kneVkCore->getLinkDevice()), physicalDevice(kneVkCore->getLinkPhysicalDevice()), surface(kneVkCore->getLinkSurface()) {
-        init();
-    }
-    
-    KneVkSwapChain::KneVkSwapChain(KneVkCore *kneVkCore, kne::KneWindow *kneWindow) : kneVkCore(kneVkCore), kneWindow(kneWindow),  device(kneVkCore->getLinkDevice()), physicalDevice(kneVkCore->getLinkPhysicalDevice()), surface(kneVkCore->getLinkSurface()) {
+
+    KneVkSwapChain::KneVkSwapChain(KneVkSwapChainConfig kneVkSwapChainConfig)
+        : kneVkCore(kneVkSwapChainConfig.kneVkCore), kneWindow(kneVkSwapChainConfig.kneWindow),
+          device(kneVkCore->getLinkDevice()), physicalDevice(kneVkCore->getLinkPhysicalDevice()),
+          surface(kneVkCore->getLinkSurface())
+    {
         init();
     }
 
-    KneVkSwapChain::~KneVkSwapChain() {
-        for (auto framebuffer : swapChainFramebuffers) {
+    KneVkSwapChain::KneVkSwapChain(KneVkCore* kneVkCore, kne::KneWindow* kneWindow)
+        : kneVkCore(kneVkCore), kneWindow(kneWindow), device(kneVkCore->getLinkDevice()),
+          physicalDevice(kneVkCore->getLinkPhysicalDevice()), surface(kneVkCore->getLinkSurface())
+    {
+        init();
+    }
+
+    KneVkSwapChain::~KneVkSwapChain()
+    {
+        for (auto framebuffer : swapChainFramebuffers)
+        {
             vkDestroyFramebuffer(device, framebuffer, nullptr);
         }
 
-        for (auto imageView : swapChainImageViews) {
+        for (auto imageView : swapChainImageViews)
+        {
             vkDestroyImageView(device, imageView, nullptr);
         }
-        
+
         vkDestroySwapchainKHR(device, swapChain, nullptr);
     }
 
-    void KneVkSwapChain::cleanup(){
-        for (auto framebuffer : swapChainFramebuffers) {
+    void KneVkSwapChain::cleanup()
+    {
+        for (auto framebuffer : swapChainFramebuffers)
+        {
             vkDestroyFramebuffer(device, framebuffer, nullptr);
         }
 
-        for (auto imageView : swapChainImageViews) {
+        for (auto imageView : swapChainImageViews)
+        {
             vkDestroyImageView(device, imageView, nullptr);
         }
-        
-        vkDestroySwapchainKHR(device, swapChain, nullptr);
 
+        vkDestroySwapchainKHR(device, swapChain, nullptr);
     }
 
-    SwapChainSupportDetails KneVkSwapChain::querySwapChainSupport(VkPhysicalDevice device, VkSurfaceKHR &surface) {
+    SwapChainSupportDetails KneVkSwapChain::querySwapChainSupport(VkPhysicalDevice device,
+                                                                  VkSurfaceKHR& surface)
+    {
         SwapChainSupportDetails details;
 
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
@@ -60,23 +78,28 @@ namespace kne_vulkan {
         uint32_t formatCount;
         vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
 
-        if (formatCount != 0) {
+        if (formatCount != 0)
+        {
             details.formats.resize(formatCount);
-            vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, details.formats.data());
+            vkGetPhysicalDeviceSurfaceFormatsKHR(
+                device, surface, &formatCount, details.formats.data());
         }
 
         uint32_t presentModeCount;
         vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
 
-        if (presentModeCount != 0) {
+        if (presentModeCount != 0)
+        {
             details.presentModes.resize(presentModeCount);
-            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, details.presentModes.data());
+            vkGetPhysicalDeviceSurfacePresentModesKHR(
+                device, surface, &presentModeCount, details.presentModes.data());
         }
 
-        return details;    
+        return details;
     }
-    
-    SwapChainSupportDetails KneVkSwapChain::querySwapChainSupport(VkPhysicalDevice device) {
+
+    SwapChainSupportDetails KneVkSwapChain::querySwapChainSupport(VkPhysicalDevice device)
+    {
         SwapChainSupportDetails details;
 
         vkGetPhysicalDeviceSurfaceCapabilitiesKHR(device, surface, &details.capabilities);
@@ -84,25 +107,33 @@ namespace kne_vulkan {
         uint32_t formatCount;
         vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, nullptr);
 
-        if (formatCount != 0) {
+        if (formatCount != 0)
+        {
             details.formats.resize(formatCount);
-            vkGetPhysicalDeviceSurfaceFormatsKHR(device, surface, &formatCount, details.formats.data());
+            vkGetPhysicalDeviceSurfaceFormatsKHR(
+                device, surface, &formatCount, details.formats.data());
         }
 
         uint32_t presentModeCount;
         vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, nullptr);
 
-        if (presentModeCount != 0) {
+        if (presentModeCount != 0)
+        {
             details.presentModes.resize(presentModeCount);
-            vkGetPhysicalDeviceSurfacePresentModesKHR(device, surface, &presentModeCount, details.presentModes.data());
+            vkGetPhysicalDeviceSurfacePresentModesKHR(
+                device, surface, &presentModeCount, details.presentModes.data());
         }
 
-        return details;    
+        return details;
     }
 
-    VkPresentModeKHR KneVkSwapChain::chooseSwapPresentMode(const std::vector<VkPresentModeKHR>& availablePresentModes) {
-        for (const auto& availablePresentMode : availablePresentModes) {
-            if (availablePresentMode == VK_PRESENT_MODE_MAILBOX_KHR) {
+    VkPresentModeKHR KneVkSwapChain::chooseSwapPresentMode(
+        const std::vector<VkPresentModeKHR>& availablePresentModes)
+    {
+        for (const auto& availablePresentMode : availablePresentModes)
+        {
+            if (availablePresentMode == VK_PRESENT_MODE_MAILBOX_KHR)
+            {
                 return availablePresentMode;
             }
         }
@@ -110,9 +141,14 @@ namespace kne_vulkan {
         return VK_PRESENT_MODE_FIFO_KHR;
     }
 
-    VkSurfaceFormatKHR KneVkSwapChain::chooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats) {
-        for (const auto& availableFormat : availableFormats) {
-            if (availableFormat.format == VK_FORMAT_B8G8R8A8_SRGB && availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR) {
+    VkSurfaceFormatKHR
+    KneVkSwapChain::chooseSwapSurfaceFormat(const std::vector<VkSurfaceFormatKHR>& availableFormats)
+    {
+        for (const auto& availableFormat : availableFormats)
+        {
+            if (availableFormat.format == VK_FORMAT_B8G8R8A8_SRGB &&
+                availableFormat.colorSpace == VK_COLOR_SPACE_SRGB_NONLINEAR_KHR)
+            {
                 return availableFormat;
             }
         }
@@ -120,7 +156,8 @@ namespace kne_vulkan {
         return availableFormats[0];
     }
 
-    void KneVkSwapChain::createSwapChain() {
+    void KneVkSwapChain::createSwapChain()
+    {
         SwapChainSupportDetails swapChainSupport = querySwapChainSupport(physicalDevice);
 
         VkSurfaceFormatKHR surfaceFormat = chooseSwapSurfaceFormat(swapChainSupport.formats);
@@ -128,7 +165,9 @@ namespace kne_vulkan {
         VkExtent2D extent = kneWindow->chooseSwapExtent(swapChainSupport.capabilities);
 
         uint32_t imageCount = swapChainSupport.capabilities.minImageCount + 1;
-        if (swapChainSupport.capabilities.maxImageCount > 0 && imageCount > swapChainSupport.capabilities.maxImageCount) {
+        if (swapChainSupport.capabilities.maxImageCount > 0 &&
+            imageCount > swapChainSupport.capabilities.maxImageCount)
+        {
             imageCount = swapChainSupport.capabilities.maxImageCount;
         }
 
@@ -144,13 +183,17 @@ namespace kne_vulkan {
         createInfo.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
 
         QueueFamilyIndices indices = kneVkCore->findQueueFamilies(physicalDevice);
-        uint32_t queueFamilyIndices[] = {indices.graphicsFamily.value(), indices.presentFamily.value()};
+        uint32_t queueFamilyIndices[] = {indices.graphicsFamily.value(),
+                                         indices.presentFamily.value()};
 
-        if (indices.graphicsFamily != indices.presentFamily) {
+        if (indices.graphicsFamily != indices.presentFamily)
+        {
             createInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;
             createInfo.queueFamilyIndexCount = 2;
             createInfo.pQueueFamilyIndices = queueFamilyIndices;
-        } else {
+        }
+        else
+        {
             createInfo.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
         }
 
@@ -161,7 +204,8 @@ namespace kne_vulkan {
 
         createInfo.oldSwapchain = VK_NULL_HANDLE;
 
-        if (vkCreateSwapchainKHR(device, &createInfo, nullptr, &swapChain) != VK_SUCCESS) {
+        if (vkCreateSwapchainKHR(device, &createInfo, nullptr, &swapChain) != VK_SUCCESS)
+        {
             throw std::runtime_error("failed to create swap chain!");
         }
 
@@ -173,10 +217,12 @@ namespace kne_vulkan {
         swapChainExtent = extent;
     }
 
-    void KneVkSwapChain::createImageViews() {
+    void KneVkSwapChain::createImageViews()
+    {
         swapChainImageViews.resize(swapChainImages.size());
 
-        for (size_t i = 0; i < swapChainImages.size(); i++) {
+        for (size_t i = 0; i < swapChainImages.size(); i++)
+        {
             VkImageViewCreateInfo createInfo{};
             createInfo.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO;
             createInfo.image = swapChainImages[i];
@@ -192,33 +238,37 @@ namespace kne_vulkan {
             createInfo.subresourceRange.baseArrayLayer = 0;
             createInfo.subresourceRange.layerCount = 1;
 
-            if (vkCreateImageView(device, &createInfo, nullptr, &swapChainImageViews[i]) != VK_SUCCESS) {
+            if (vkCreateImageView(device, &createInfo, nullptr, &swapChainImageViews[i]) !=
+                VK_SUCCESS)
+            {
                 throw std::runtime_error("failed to create image views!");
             }
         }
     }
 
-    void KneVkSwapChain::createFramebuffers(VkRenderPass &renderPass) {
-            swapChainFramebuffers.resize(swapChainImageViews.size());
+    void KneVkSwapChain::createFramebuffers(VkRenderPass& renderPass)
+    {
+        swapChainFramebuffers.resize(swapChainImageViews.size());
 
-            for (size_t i = 0; i < swapChainImageViews.size(); i++) {
-                VkImageView attachments[] = {
-                    swapChainImageViews[i]
-                };
+        for (size_t i = 0; i < swapChainImageViews.size(); i++)
+        {
+            VkImageView attachments[] = {swapChainImageViews[i]};
 
-                VkFramebufferCreateInfo framebufferInfo{};
-                framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
-                framebufferInfo.renderPass = renderPass;
-                framebufferInfo.attachmentCount = 1;
-                framebufferInfo.pAttachments = attachments;
-                framebufferInfo.width = swapChainExtent.width;
-                framebufferInfo.height = swapChainExtent.height;
-                framebufferInfo.layers = 1;
+            VkFramebufferCreateInfo framebufferInfo{};
+            framebufferInfo.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO;
+            framebufferInfo.renderPass = renderPass;
+            framebufferInfo.attachmentCount = 1;
+            framebufferInfo.pAttachments = attachments;
+            framebufferInfo.width = swapChainExtent.width;
+            framebufferInfo.height = swapChainExtent.height;
+            framebufferInfo.layers = 1;
 
-                if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffers[i]) != VK_SUCCESS) {
-                    throw std::runtime_error("failed to create framebuffer!");
-                }
+            if (vkCreateFramebuffer(device, &framebufferInfo, nullptr, &swapChainFramebuffers[i]) !=
+                VK_SUCCESS)
+            {
+                throw std::runtime_error("failed to create framebuffer!");
             }
+        }
     }
 
-}
+} // namespace kne_vulkan

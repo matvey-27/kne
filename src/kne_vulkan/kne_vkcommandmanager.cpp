@@ -1,30 +1,33 @@
 #include "kne_vulkan/kne_vkcommandmanager.hpp"
 #include "kne_vulkan/kne_vkswapchain.hpp"
 
-#include "tringle.hh" 
+#include "tringle.hh"
 
 #include <stdexcept>
 
-namespace kne_vulkan {
-    KneCommandManager::KneCommandManager(KneCommandManagerConfig config) : 
-        kneVkCore(*config.kneVkCore),
-        device(kneVkCore.getLinkDevice()),
-        physicalDevice(kneVkCore.getLinkPhysicalDevice()),
-        kneVkSwapChain(*config.kneVkSwapChain),
-        swapChainExtent(kneVkSwapChain.getLinkSwapChainExtent()),
-        swapChainFramebuffers(kneVkSwapChain.getLinkSwapChainFramebuffers()),
-        renderPass(config.kneVkPipeline->getLinkRenderPass()),
-        graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
-        vertexBuffer(config.kneVkBufferManager->getLinkVertexBuffer()),
-        MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
+namespace kne_vulkan
+{
+    KneCommandManager::KneCommandManager(KneCommandManagerConfig config)
+        : kneVkCore(*config.kneVkCore), device(kneVkCore.getLinkDevice()),
+          physicalDevice(kneVkCore.getLinkPhysicalDevice()), kneVkSwapChain(*config.kneVkSwapChain),
+          swapChainExtent(kneVkSwapChain.getLinkSwapChainExtent()),
+          swapChainFramebuffers(kneVkSwapChain.getLinkSwapChainFramebuffers()),
+          renderPass(config.kneVkPipeline->getLinkRenderPass()),
+          graphicsPipeline(config.kneVkPipeline->getLinkGraphicsPipeline()),
+          vertexBuffer(config.kneVkBufferManager->getLinkVertexBuffer()),
+          MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT)
+    {
 
-        if(config.kneVkCore == nullptr){
+        if (config.kneVkCore == nullptr)
+        {
             throw std::runtime_error("KneVkCore error -> kneVkCore not init");
         }
-        if(config.kneVkPipeline == nullptr){
+        if (config.kneVkPipeline == nullptr)
+        {
             throw std::runtime_error("KneVkPipeLine error -> kneVkPipeLine not init");
         }
-        if(config.kneVkSwapChain == nullptr){
+        if (config.kneVkSwapChain == nullptr)
+        {
             throw std::runtime_error("KneVkSwapChain error -> kneVkSwapChain not init");
         }
 
@@ -32,11 +35,13 @@ namespace kne_vulkan {
         createCommandBuffer();
     }
 
-    KneCommandManager::~KneCommandManager(){
+    KneCommandManager::~KneCommandManager()
+    {
         vkDestroyCommandPool(device, commandPool, nullptr);
     }
 
-    void KneCommandManager::createCommandPool() {
+    void KneCommandManager::createCommandPool()
+    {
         QueueFamilyIndices queueFamilyIndices = kneVkCore.findQueueFamilies(physicalDevice);
 
         VkCommandPoolCreateInfo poolInfo{};
@@ -45,12 +50,14 @@ namespace kne_vulkan {
         poolInfo.flags = VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT;
         poolInfo.queueFamilyIndex = queueFamilyIndices.graphicsFamily.value();
 
-        if (vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool) != VK_SUCCESS) {
+        if (vkCreateCommandPool(device, &poolInfo, nullptr, &commandPool) != VK_SUCCESS)
+        {
             throw std::runtime_error("failed to create command pool!");
         }
     }
 
-    void KneCommandManager::createCommandBuffer() {
+    void KneCommandManager::createCommandBuffer()
+    {
         commandBuffers.resize(MAX_FRAMES_IN_FLIGHT);
 
         VkCommandBufferAllocateInfo allocInfo{};
@@ -59,21 +66,24 @@ namespace kne_vulkan {
         allocInfo.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY;
         allocInfo.commandBufferCount = 1;
 
-        allocInfo.commandBufferCount = (uint32_t) commandBuffers.size();
+        allocInfo.commandBufferCount = (uint32_t)commandBuffers.size();
 
-        if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffers.data()) != VK_SUCCESS) {
+        if (vkAllocateCommandBuffers(device, &allocInfo, commandBuffers.data()) != VK_SUCCESS)
+        {
             throw std::runtime_error("failed to allocate command buffers!");
         }
     }
-        
-    void KneCommandManager::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex) {
+
+    void KneCommandManager::recordCommandBuffer(VkCommandBuffer commandBuffer, uint32_t imageIndex)
+    {
         VkCommandBufferBeginInfo beginInfo{};
         beginInfo.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO;
 
-        if (vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS) {
+        if (vkBeginCommandBuffer(commandBuffer, &beginInfo) != VK_SUCCESS)
+        {
             throw std::runtime_error("failed to begin recording command buffer!");
         }
-        
+
         VkRenderPassBeginInfo renderPassInfo{};
         renderPassInfo.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO;
         renderPassInfo.renderPass = renderPass;
@@ -93,8 +103,8 @@ namespace kne_vulkan {
         VkViewport viewport{};
         viewport.x = 0.0f;
         viewport.y = 0.0f;
-        viewport.width = (float) swapChainExtent.width;
-        viewport.height = (float) swapChainExtent.height;
+        viewport.width = (float)swapChainExtent.width;
+        viewport.height = (float)swapChainExtent.height;
         viewport.minDepth = 0.0f;
         viewport.maxDepth = 1.0f;
         vkCmdSetViewport(commandBuffer, 0, 1, &viewport);
@@ -102,7 +112,7 @@ namespace kne_vulkan {
         VkRect2D scissor{};
         scissor.offset = {0, 0};
         scissor.extent = swapChainExtent;
-        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);            
+        vkCmdSetScissor(commandBuffer, 0, 1, &scissor);
 
         VkBuffer vertexBuffers[] = {vertexBuffer};
         VkDeviceSize offsets[] = {0};
@@ -111,15 +121,17 @@ namespace kne_vulkan {
         vkCmdDraw(commandBuffer, static_cast<uint32_t>(vertices.size()), 1, 0, 0);
 
         vkCmdEndRenderPass(commandBuffer);
-        
-        if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS) {
+
+        if (vkEndCommandBuffer(commandBuffer) != VK_SUCCESS)
+        {
             throw std::runtime_error("failed to record command buffer!");
         }
     }
 
-    void KneCommandManager::updateSwapchainResources() {
+    void KneCommandManager::updateSwapchainResources()
+    {
         swapChainExtent = kneVkSwapChain.getLinkSwapChainExtent();
         swapChainFramebuffers = kneVkSwapChain.getLinkSwapChainFramebuffers();
     }
 
-}
+} // namespace kne_vulkan

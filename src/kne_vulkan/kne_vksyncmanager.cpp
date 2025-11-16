@@ -2,24 +2,32 @@
 
 #include <stdexcept>
 
-namespace kne_vulkan { 
-    
-    KneVkSyncMenager::KneVkSyncMenager(KneVkSyncMenagerConfig config) : device(config.kneVkCore->getLinkDevice()), MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT) {
-        if(config.kneVkCore == nullptr){
+namespace kne_vulkan
+{
+
+    KneVkSyncMenager::KneVkSyncMenager(KneVkSyncMenagerConfig config)
+        : device(config.kneVkCore->getLinkDevice()),
+          MAX_FRAMES_IN_FLIGHT(config.MAX_FRAMES_IN_FLIGHT)
+    {
+        if (config.kneVkCore == nullptr)
+        {
             throw std::runtime_error("KneVkCore error -> kneVkCore not init");
         }
         createSyncObjects();
     }
 
-    KneVkSyncMenager::~KneVkSyncMenager(){
-        for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
+    KneVkSyncMenager::~KneVkSyncMenager()
+    {
+        for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+        {
             vkDestroySemaphore(device, renderFinishedSemaphores[i], nullptr);
             vkDestroySemaphore(device, imageAvailableSemaphores[i], nullptr);
             vkDestroyFence(device, inFlightFences[i], nullptr);
         }
     }
 
-    void KneVkSyncMenager::createSyncObjects() {
+    void KneVkSyncMenager::createSyncObjects()
+    {
         imageAvailableSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
         renderFinishedSemaphores.resize(MAX_FRAMES_IN_FLIGHT);
         inFlightFences.resize(MAX_FRAMES_IN_FLIGHT);
@@ -31,14 +39,18 @@ namespace kne_vulkan {
         fenceInfo.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO;
         fenceInfo.flags = VK_FENCE_CREATE_SIGNALED_BIT;
 
-        for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++) {
-            if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) != VK_SUCCESS ||
-                vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) != VK_SUCCESS ||
-                vkCreateFence(device, &fenceInfo, nullptr, &inFlightFences[i]) != VK_SUCCESS) {
+        for (size_t i = 0; i < MAX_FRAMES_IN_FLIGHT; i++)
+        {
+            if (vkCreateSemaphore(device, &semaphoreInfo, nullptr, &imageAvailableSemaphores[i]) !=
+                    VK_SUCCESS ||
+                vkCreateSemaphore(device, &semaphoreInfo, nullptr, &renderFinishedSemaphores[i]) !=
+                    VK_SUCCESS ||
+                vkCreateFence(device, &fenceInfo, nullptr, &inFlightFences[i]) != VK_SUCCESS)
+            {
 
                 throw std::runtime_error("failed to create synchronization objects for a frame!");
             }
         }
     }
 
-}
+} // namespace kne_vulkan

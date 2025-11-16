@@ -1,0 +1,54 @@
+# Основные настройки
+Language: Cpp
+ColumnLimit: 100
+IndentWidth: 4
+UseTab: Never
+TabWidth: 4
+
+# Фигурные скобки (как в GNU)
+BreakBeforeBraces: Custom
+BraceWrapping:
+  AfterClass: true
+  AfterStruct: true  
+  AfterEnum: true
+  AfterFunction: true
+  AfterNamespace: true
+  AfterControlStatement: Always
+  BeforeElse: true
+  BeforeCatch: true
+  BeforeWhile: true
+
+
+AlwaysBreakTemplateDeclarations: Yes
+BreakBeforeConceptDeclarations: true
+
+# Отступы
+NamespaceIndentation: All
+AccessModifierOffset: -4
+IndentCaseLabels: true
+IndentAccessModifiers: true    
+
+# Выравнивание
+AlignConsecutiveMacros: true
+# AlignConsecutiveAssignments: true
+# AlignConsecutiveDeclarations: true
+AlignArrayOfStructures: Left
+AlignTrailingComments: true
+
+# Пробелы
+SpaceBeforeParens: ControlStatements
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeCtorInitializerColon: true
+SpaceInEmptyParentheses: false
+SpacesInCStyleCastParentheses: false
+
+# Переносы
+BinPackParameters: false
+BinPackArguments: false
+AllowShortFunctionsOnASingleLine: Inline
+AllowShortIfStatementsOnASingleLine: Never
+
+# Прочее
+SortIncludes: true
+MaxEmptyLinesToKeep: 1
+PointerAlignment: Left

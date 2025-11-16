@@ -47,3 +47,4 @@ DOT_TRANSPARENT        = YES
 DOT_FONTNAME           = Helvetica
 DOT_FONTSIZE           = 10
 DOT_UML_LOOK           = YES
+COLLABORATION_GRAPH    = YES

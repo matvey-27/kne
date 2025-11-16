@@ -7,35 +7,40 @@
 
 #include <string>
 
-namespace kne {
+namespace kne
+{
 
-    class KneWindow{
-    public:
-        KneWindow(int w, int h, std::string name);
-        ~KneWindow();
- 
-        inline bool &getLinkFrameBufferResized() { return framebufferResized; }
-        inline void getFramebufferSize(int &width, int &height) { glfwGetFramebufferSize(window, &width, &height); }
-        inline void waitEvents() { glfwWaitEvents(); }
-        inline void pollEvents() { glfwPollEvents(); }
+    class KneWindow
+    {
+        public:
+            KneWindow(int w, int h, std::string name);
+            ~KneWindow();
 
-        static void framebufferResizeCallback(GLFWwindow* window, int width, int height);
+            inline bool& getLinkFrameBufferResized() { return framebufferResized; }
+            inline void getFramebufferSize(int& width, int& height)
+            {
+                glfwGetFramebufferSize(window, &width, &height);
+            }
+            inline void waitEvents() { glfwWaitEvents(); }
+            inline void pollEvents() { glfwPollEvents(); }
 
-        bool getClose();
-        std::vector<const char*> extensions;
-        void createWindowSurface(VkInstance instance, VkSurfaceKHR &surface);
-        VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities);
+            static void framebufferResizeCallback(GLFWwindow* window, int width, int height);
 
-    private:
-        void initWindow();
+            bool getClose();
+            std::vector<const char*> extensions;
+            void createWindowSurface(VkInstance instance, VkSurfaceKHR& surface);
+            VkExtent2D chooseSwapExtent(const VkSurfaceCapabilitiesKHR& capabilities);
 
-        const int width;
-        const int height; 
-        
-        std::string windowsName;
-        GLFWwindow* window;
-        
-        bool framebufferResized = false;
+        private:
+            void initWindow();
+
+            const int width;
+            const int height;
+
+            std::string windowsName;
+            GLFWwindow* window;
+
+            bool framebufferResized = false;
     };
 
-}
+} // namespace kne
